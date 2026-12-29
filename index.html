@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Семейное меню</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110f);--ink:light-dark(#1d1a17,#f3ece6);--mut:light-dark(#6b625b,#b3a89f);--red:#d8432c;--red2:light-dark(#b8341f,#e2563f);--sun:#ffd23f;--card:light-dark(#fff,#221b18);--line:light-dark(#ece6e0,#3a302b);--soft:light-dark(#faf5f0,#1d1714)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header{background:var(--red);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:22px 0 18px}
+h1{font:700 clamp(32px,6vw,48px)/1.05 Fraunces,serif;margin:0;flex:1 1 260px}
+h1 small{display:block;font:500 15px/1.4 Manrope,sans-serif;opacity:.9;margin-top:6px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:0;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.btn i{font-size:20px}
+.b-sun{background:var(--sun);color:#3a2a00}
+.b-ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.b-red{background:var(--red);color:#fff}
+.b-line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 0 18px}
+.chip{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:rgba(255,255,255,.18);color:#fff;font-weight:500}
+.chip[aria-pressed=true]{background:#fff;color:var(--red2)}
+.search{flex:1 1 200px;max-width:320px;margin-left:auto;position:relative}
+.search input[type=text]{width:100%;min-height:42px;border-radius:999px;border:0;padding:0 16px 0 42px;font-size:16px;background:#fff;color:#1d1a17}
+.search i{position:absolute;left:14px;top:11px;color:#8a7f77;font-size:20px}
+main{padding:24px 0 48px}
+.note{color:var(--mut);font-size:14px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;text-align:left;padding:0}
+.card:hover{border-color:var(--red)}
+.ph{aspect-ratio:4/3;display:grid;place-items:center;font-size:56px;position:relative}
+.ph img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.c-drinks{background:#ffe9b3;color:#8a5a00}.c-food{background:#ffd7cc;color:#9c2c18}.c-meat{background:#f3cfc4;color:#7a2416}.c-fish{background:#cfe6f5;color:#14507a}.c-salads{background:#e3f1c4;color:#3f5f0f}.c-mushrooms{background:#e8dccb;color:#5c4126}.c-sauces{background:#fbe0bf;color:#8a3d00}.c-snacks{background:#d9efd2;color:#2f6a1f}.c-dessert{background:#f7d8ea;color:#8c2a5f}
+.star{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:var(--sun);color:#3a2a00;display:grid;place-items:center;font-size:20px}
+.cb{padding:12px 14px 14px}
+.cb h3{font:600 19px/1.2 Fraunces,serif;margin:0 0 4px}
+.cb p{margin:0;font-size:14px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.who{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--mut)}
+.av{width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.rt{display:flex;align-items:center;gap:2px;font-size:18px;color:var(--line);margin-top:4px}
+.rt .on{color:#f0a400}
+.rt span{font-size:13px;color:var(--mut);margin-left:6px}
+.rate{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.rate button{width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);font-size:24px;color:var(--mut)}
+.rate button.on{color:#f0a400}
+.rlist{font-size:14px;color:var(--mut);margin:0}
+.add{border:2px dashed var(--line);border-radius:16px;background:transparent;min-height:220px;display:grid;place-items:center;color:var(--mut);font-weight:700}
+.add i{font-size:40px;display:block;margin-bottom:6px}
+.empty{padding:40px 20px;text-align:center;color:var(--mut)}
+dialog{border:0;border-radius:20px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(20,10,5,.55)}
+.dh{display:flex;align-items:center;gap:8px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dh h2{font:700 22px/1.2 Fraunces,serif;margin:0;flex:1}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:22px}
+.db{padding:16px 18px;display:grid;gap:12px}
+label{font-size:14px;font-weight:700;display:grid;gap:6px}
+input[type=text],select,textarea{width:100%;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+textarea{min-height:90px;resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chk{display:flex;align-items:center;gap:10px;font-weight:500}
+.chk input{width:22px;height:22px}
+.prev{max-height:160px;border-radius:12px;object-fit:cover;width:100%}
+.df{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px;border-top:1px solid var(--line)}
+.df .sp{flex:1}
+.err{color:var(--red2);font-size:14px;min-height:1em;margin:0}
+.det .ph{aspect-ratio:16/9;border-radius:0}
+.det pre{white-space:pre-wrap;font:inherit;margin:0}
+.det h4{margin:8px 0 2px;font-size:14px;color:var(--mut);font-weight:700}
+#view{width:min(680px,calc(100vw - 24px))}
+.vh{position:relative}
+.vh .ph{aspect-ratio:3/2;font-size:96px}
+.vh .ph:not(:has(img)){aspect-ratio:16/7}
+.vx{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#1d1a17;font-size:22px;display:grid;place-items:center}
+.vcat{position:absolute;left:16px;bottom:-18px;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px;box-shadow:0 0 0 4px var(--card)}
+.vcat i{font-size:18px}
+.vb{padding:34px 22px 8px;display:grid;gap:16px}
+.vt{font:700 clamp(28px,5vw,38px)/1.05 Fraunces,serif;margin:0}
+.vmeta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.vmeta .rt{margin:0}
+.vg{display:inline-flex;align-items:center;gap:4px;background:var(--sun);color:#3a2a00;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px}
+.rec{background:var(--soft);border-radius:16px;padding:16px 18px}
+.rec h3{font:600 22px/1.2 Fraunces,serif;margin:0}
+.rech{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-bottom:8px}
+.rech .btn{min-height:40px;padding:0 14px;font-size:14px;background:var(--card)}
+#vRec{user-select:text}
+#vRec h4{font:600 16px/1.3 Manrope,sans-serif;color:var(--red2);margin:14px 0 6px;font-size:15px}
+#vRec p{margin:6px 0;line-height:1.6}
+.ing{list-style:none;padding:0;margin:6px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 16px}
+.ing li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line)}
+.ing li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--red);transform:translateY(-1px)}
+.steps{list-style:none;padding:0;margin:8px 0;counter-reset:s;display:grid;gap:12px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;line-height:1.6}
+.steps li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font:700 16px/34px Manrope,sans-serif;text-align:center}
+.rtb{width:100%;border-collapse:collapse;margin:6px 0}.rtb td{padding:6px 4px;border-bottom:1px dashed var(--line)}.rtb td:last-child{text-align:right;white-space:nowrap;font-weight:500}.rtb tr:first-child td{font-weight:700;color:var(--mut);font-size:14px}
+.ver{color:var(--mut);font-size:13px;text-align:center;padding:0 0 24px}
+.rrate{display:grid;gap:10px}
+.rchips{display:flex;flex-wrap:wrap;gap:6px}
+.rchips span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;display:inline-flex;align-items:center;gap:4px}
+.rchips i{color:#f0a400}
+.rrate .rate{align-items:flex-end}
+#guest{display:none;background:var(--bg)}
+body.g header,body.g main{display:none}body.g #guest{display:block}
+.gtools{display:flex;flex-wrap:wrap;gap:8px;padding:14px 20px;background:var(--soft);border-bottom:1px solid var(--line);align-items:center}
+.gtools span{color:var(--mut);font-size:14px;flex:1 1 220px}
+.menu{max-width:640px;margin:0 auto;padding:48px 28px 64px;font-family:"Cormorant Garamond",Georgia,serif;text-align:center}
+.menu h2{font:600 clamp(36px,7vw,52px)/1.05 "Cormorant Garamond",serif;margin:0}
+.menu .sub{font-style:italic;font-size:20px;color:var(--mut);margin:6px 0 28px}
+.menu .orn{color:var(--red);font-size:22px;margin:24px 0 6px}
+.menu h3{font:600 22px/1.2 "Cormorant Garamond",serif;letter-spacing:.04em;margin:0 0 12px;color:var(--red2)}
+.mi{display:flex;align-items:baseline;gap:8px;text-align:left;font-size:21px;margin:6px 0 0}
+.mi b{font-weight:600}
+.mi .dots{flex:1;border-bottom:1.5px dotted var(--mut);transform:translateY(-5px)}
+.mi .by{font-style:italic;color:var(--mut);font-size:17px}
+.md{text-align:left;font-style:italic;color:var(--mut);font-size:17px;margin:0 0 8px}
+.gt{width:100%;font:600 inherit;text-align:center;border:0;background:transparent;font-size:inherit}
+@media(max-width:600px){.search{max-width:none;margin-left:0}.row2{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.cb h3{font-size:17px}}
+@media print{.gtools{display:none}body{background:#fff;color:#000}.menu{padding-top:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <h1>Семейное меню<small>Напитки и блюда, которые готовим дома. Добавляет каждый.</small></h1>
+   <button class="btn b-ghost" id="toGuest"><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i>Меню для гостей</button>
+   <button class="btn b-ghost" id="loginBtn"><i class="ti ti-lock" aria-hidden="true"></i><span>Код семьи</span></button>
+   <button class="btn b-sun" id="addBtn"><i class="ti ti-plus" aria-hidden="true"></i>Добавить</button>
+  </div>
+  <div class="bar" id="bar"></div>
+ </div>
+</header>
+<main>
+ <div class="wrap">
+  <p class="note" id="status">Загружаю меню…</p>
+  <div class="grid" id="grid"></div>
+ </div>
+ <p class="ver">версия 15 · обычный сайт</p>
+</main>
+
+<section id="guest">
+ <div class="gtools">
+  <button class="btn b-line" id="back"><i class="ti ti-arrow-left" aria-hidden="true"></i>Назад</button>
+  <span id="gnote">Здесь блюда, отмеченные звездой «В меню для гостей». Название можно поправить прямо на листе.</span>
+  <button class="btn b-line" id="gPrint"><i class="ti ti-printer" aria-hidden="true"></i>Печать</button>
+  <button class="btn b-line" id="gAll" aria-pressed="false">Показать всё</button>
+ </div>
+ <div class="menu" id="menu">
+  <h2><input class="gt" id="gTitle" type="text" value="Дом Толмасовых" aria-label="Заголовок меню"></h2>
+  <p class="sub"><input class="gt" id="gSub" type="text" value="меню вечера" aria-label="Подзаголовок меню"></p>
+  <div id="gBody"></div>
+ </div>
+</section>
+
+<dialog id="edit">
+ <form id="form" method="dialog">
+  <div class="dh"><h2 id="eTitle">Новое блюдо</h2><button type="button" class="x" id="eClose" aria-label="Закрыть"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+  <div class="db">
+   <label for="fName">Название<input type="text" id="fName" maxlength="80" aria-describedby="fErr"></label>
+   <div class="row2">
+    <label for="fCat">Раздел<select id="fCat"></select></label>
+    <label for="fAuthor">Кто добавил<select id="fAuthor"></select></label>
+   </div>
+   <datalist id="people"></datalist>
+   <label for="fRecipe">Рецепт<textarea id="fRecipe" maxlength="4000" placeholder="Ингредиенты:&#10;- вино 1 л&#10;- апельсин 1 шт&#10;&#10;Приготовление:&#10;1. Нагреть вино&#10;2. Добавить специи"></textarea></label>
+   <label for="fPhoto">Фото<input type="file" id="fPhoto" accept="image/*"></label>
+   <img class="prev" id="fPrev" alt="" hidden>
+   <label class="chk" for="fStar"><input type="checkbox" id="fStar">В меню для гостей</label>
+   <p class="err" id="fErr" aria-live="polite"></p>
+  </div>
+  <div class="df">
+   <button type="button" class="btn b-line" id="fDel" hidden><i class="ti ti-trash" aria-hidden="true"></i>Удалить</button>
+   <span class="sp"></span>
+   <button type="button" class="btn b-line" id="fCancel">Отмена</button>
+   <button type="submit" class="btn b-red" id="fSave">Сохранить</button>
+  </div>
+ </form>
+</dialog>
+
+<dialog id="login">
+ <form id="lForm" method="dialog">
+  <div class="dh"><h2>Вход для семьи</h2><button type="button" class="x" id="lClose" aria-label="Закрыть"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+  <div class="db">
+   <p style="margin:0;color:var(--mut)">Смотреть меню может каждый. Добавлять блюда, менять и ставить оценки — только с кодом семьи. Код вводится один раз на каждом устройстве.</p>
+   <label for="lCode">Код семьи<input type="password" id="lCode" autocomplete="current-password" style="width:100%;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)"></label>
+   <p class="err" id="lErr" aria-live="polite"></p>
+  </div>
+  <div class="df"><span class="sp"></span><button type="button" class="btn b-line" id="lCancel">Отмена</button><button type="submit" class="btn b-red" id="lGo">Войти</button></div>
+ </form>
+</dialog>
+
+<dialog id="view" class="det">
+ <div id="vBody"></div>
+ <div class="df"><span class="sp"></span><button type="button" class="btn b-line" id="vClose">Закрыть</button><button type="button" class="btn b-red" id="vEdit"><i class="ti ti-pencil" aria-hidden="true"></i>Изменить</button></div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const FAM=['Владимир','Татьяна','Дана','Мила'];
+const famOpts=v=>{const l=v&&!FAM.includes(v)?[...FAM,v]:FAM;return '<option value="">— выберите —</option>'+l.map(n=>`<option${n===v?' selected':''}>${esc(n)}</option>`).join('')};
+const CATS=[{id:'drinks',t:'Напитки',ic:'ti-glass-cocktail'},{id:'food',t:'Блюда',ic:'ti-tools-kitchen-2'},{id:'meat',t:'Мясо',ic:'ti-meat'},{id:'fish',t:'Рыба',ic:'ti-fish'},{id:'salads',t:'Салаты',ic:'ti-salad'},{id:'mushrooms',t:'Грибы',ic:'ti-mushroom'},{id:'sauces',t:'Соусы',ic:'ti-bottle'},{id:'snacks',t:'Закуски',ic:'ti-cheese'},{id:'dessert',t:'Десерты',ic:'ti-cake'}];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SUPA_URL='https://tgdtptfvqyzkmaclfavi.supabase.co',SUPA_KEY='sb_publishable_6f67gYtTnqSGpU2Oabo5sQ_770w2z4e',FAMILY_EMAIL='family@tolmasov-menu.com';
+const photoUrl=p=>SUPA_URL+'/storage/v1/object/public/photos/'+p.split('/').map(encodeURIComponent).join('/');
+const cat=id=>CATS.find(c=>c.id===id)||CATS[1];
+let sb=null,db=null,items=[],filter='all',q='',cur=null,photoBlob=null,canWrite=false,gAll=false;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+$('bar').innerHTML=[{id:'all',t:'Все'},...CATS].map(c=>`<button class="chip" data-f="${c.id}" aria-pressed="${c.id==='all'}">${c.t}</button>`).join('')+`<div class="search"><i class="ti ti-search" aria-hidden="true"></i><input type="text" id="q" placeholder="Поиск" aria-label="Поиск по меню"></div>`;
+$('fCat').innerHTML=CATS.map(c=>`<option value="${c.id}">${c.t}</option>`).join('');
+
+const photo=(it,big)=>{const c=cat(it.cat);return `<div class="ph c-${c.id}"><i class="ti ${c.ic}" aria-hidden="true"></i>${it.photo?`<img src="${esc(photoUrl(it.photo))}" alt="${esc(it.name)}" loading="lazy">`:''}${it.star&&!big?'<span class="star" title="В меню для гостей"><i class="ti ti-star" aria-hidden="true"></i></span>':''}</div>`};
+
+const avg=it=>{const v=Object.values(it.ratings||{}).filter(n=>n>=1&&n<=5);return v.length?{a:v.reduce((s,n)=>s+n,0)/v.length,n:v.length}:null};
+const starRow=a=>[1,2,3,4,5].map(i=>`<i class="ti ti-star${a>=i-.25?' on':''}" aria-hidden="true"></i>`).join('');
+const starsHtml=it=>{const r=avg(it);return `<div class="rt">${starRow(r?r.a:0)}<span>${r?r.a.toFixed(1).replace('.',',')+' · '+r.n:'нет оценок'}</span></div>`};
+function render(){
+ const s=q.toLowerCase();
+ const list=items.filter(it=>(filter==='all'||it.cat===filter)&&(!s||[it.name,it.desc,it.author,it.recipe].join(' ').toLowerCase().includes(s)));
+ const cards=list.map(it=>`<button class="card" data-id="${esc(it.id)}">${photo(it)}<div class="cb"><h3>${esc(it.name)}</h3>${starsHtml(it)}</div></button>`).join('');
+ $('grid').innerHTML=(canWrite&&sb?`<button class="add" id="addTile"><span><i class="ti ti-plus" aria-hidden="true"></i>Добавить блюдо</span></button>`:'')+cards;
+ if(!list.length&&items.length)$('grid').insertAdjacentHTML('beforeend','<div class="empty">Ничего не нашлось.</div>');
+ $('people').innerHTML=[...new Set(items.map(i=>i.author).filter(Boolean))].map(a=>`<option value="${esc(a)}">`).join('');
+ renderGuest();
+}
+function renderGuest(){
+ const sel=items.filter(i=>gAll||i.star);
+ const html=CATS.map(c=>{const l=sel.filter(i=>i.cat===c.id);if(!l.length)return'';return `<div class="orn">❦</div><h3>${c.t}</h3>`+l.map(i=>`<div class="mi"><b>${esc(i.name)}</b><span class="dots"></span><span class="by">${esc(i.author||'')}</span></div>`).join('')}).join('');
+ $('gBody').innerHTML=html||'<p class="sub">Пока ничего не отмечено. Поставьте звезду «В меню для гостей» у нужных блюд или нажмите «Показать всё».</p>';
+}
+
+function openEdit(it){
+ cur=it||null;photoBlob=null;
+ $('eTitle').textContent=it?'Изменить':'Новое блюдо';
+ $('fName').value=it?.name||'';$('fCat').value=it?.cat||(filter!=='all'?filter:'drinks');
+ $('fAuthor').innerHTML=famOpts(it?.author||store.get('menu.author')||'');
+ $('fRecipe').value=it?.recipe||'';$('fStar').checked=!!it?.star;
+ $('fPhoto').value='';$('fErr').textContent='';$('fDel').hidden=!it;$('fDel').dataset.c='';$('fDel').lastChild.textContent='Удалить';
+ const p=$('fPrev');if(it?.photo){p.src=photoUrl(it.photo);p.hidden=false}else p.hidden=true;
+ $('fSave').disabled=false;$('edit').showModal();$('fName').focus();
+}
+function fmtRecipe(t){
+ let out='',mode='';const close=()=>{if(mode)out+={ul:'</ul>',ol:'</ol>',tb:'</table>'}[mode];mode=''};
+ for(const raw of String(t).split(/\r?\n/)){
+  const l=raw.replace(/[\t\s•]+$/,'').trim();
+  let m;
+  if(!l){close();continue}
+  if(/\t/.test(l)&&!/^[-•*–—]/.test(l)){const c=l.split(/\t+/);if(mode!=='tb'){close();out+='<table class="rtb">';mode='tb'}out+='<tr>'+c.map(x=>`<td>${esc(x.trim())}</td>`).join('')+'</tr>';continue}
+  if(m=l.match(/^[-•*–—]\s*(.+)/)){if(mode!=='ul'){close();out+='<ul class="ing">';mode='ul'}out+=`<li>${esc(m[1])}</li>`}
+  else if(m=l.match(/^\d{1,2}[.)]\s*(.+)/)){if(mode!=='ol'){close();out+='<ol class="steps">';mode='ol'}out+=`<li>${esc(m[1])}</li>`}
+  else if(/[:：]$/.test(l)&&l.length<40){close();out+=`<h4>${esc(l.replace(/[:：]$/,''))}</h4>`}
+  else{close();out+=`<p>${esc(l)}</p>`}
+ }
+ close();return out;
+}
+function openView(it){
+ cur=it;const c=cat(it.cat);
+ const rs=Object.entries(it.ratings||{});
+ $('vBody').innerHTML=`<div class="vh">${photo(it,1)}<button type="button" class="vx" id="vX" aria-label="Закрыть"><i class="ti ti-x" aria-hidden="true"></i></button><span class="vcat c-${c.id}"><i class="ti ${c.ic}" aria-hidden="true"></i>${c.t}</span></div>
+ <div class="vb">
+  <h2 class="vt">${esc(it.name)}</h2>
+  <div class="vmeta"><span class="who" style="margin:0"><span class="av">${esc((it.author||'?').charAt(0).toUpperCase())}</span>${esc(it.author||'—')}</span>${starsHtml(it)}${it.star?'<span class="vg"><i class="ti ti-star" aria-hidden="true"></i>в меню для гостей</span>':''}</div>
+  ${it.recipe?`<section class="rec"><div class="rech"><h3>Рецепт</h3><button type="button" class="btn b-line" id="vCopy"><i class="ti ti-copy" aria-hidden="true"></i>Копировать</button></div><div id="vRec">${fmtRecipe(it.recipe)}</div><p class="err" id="cMsg" aria-live="polite" style="color:var(--mut)"></p></section>`:'<p class="rlist">Рецепт пока не добавлен.</p>'}
+  ${canWrite&&sb||rs.length?`<section class="rec rrate"><h3>Оценки семьи</h3>${rs.length?`<div class="rchips">${rs.map(([k,v])=>`<span>${esc(k)} <b>${esc(v)}</b><i class="ti ti-star" aria-hidden="true"></i></span>`).join('')}</div>`:''}${canWrite&&sb?`<div class="rate"><label for="rName" style="flex:1 1 160px">Кто оценивает<select id="rName"></select></label><div class="rate" id="rStars">${[1,2,3,4,5].map(i=>`<button type="button" data-r="${i}" aria-label="${i} из 5"><i class="ti ti-star" aria-hidden="true"></i></button>`).join('')}</div></div><p class="err" id="rErr" aria-live="polite"></p>`:''}</section>`:''}
+ </div>`;
+ $('vEdit').hidden=!(canWrite&&sb);$('vX').onclick=()=>$('view').close();
+ const cb=$('vCopy');if(cb)cb.onclick=async()=>{const txt=it.name+'\n\n'+it.recipe;
+  try{await navigator.clipboard.writeText(txt);$('cMsg').textContent='Скопировано'}
+  catch(e){const r=document.createRange();r.selectNodeContents($('vRec'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('cMsg').textContent='Текст выделен — нажмите Ctrl+C (на телефоне «Копировать»)'}};
+ const rn=$('rName');if(rn){rn.innerHTML=famOpts(store.get('menu.author')||'');const paint=()=>{const m=(it.ratings||{})[rn.value.trim()]||0;document.querySelectorAll('#rStars button').forEach(b=>b.classList.toggle('on',+b.dataset.r<=m))};paint();rn.addEventListener('input',paint);
+  $('rStars').onclick=async e=>{const b=e.target.closest('[data-r]');if(!b)return;const who=rn.value.trim();if(!who){$('rErr').textContent='Выберите имя';rn.focus();return}
+   store.set('menu.author',who);$('rErr').textContent='Сохраняю…';
+   try{const {data:fr,error:e1}=await sb.from('items').select('ratings').eq('id',it.id).single();if(e1)throw e1;const nr={...(fr.ratings||{}),[who]:+b.dataset.r};const {error}=await sb.from('items').update({ratings:nr}).eq('id',it.id);if(error)throw error;it.ratings=nr;paint();$('rErr').textContent='Спасибо!';load()}catch(err){$('rErr').textContent='Не сохранилось: '+(err?.message||'ошибка')}}}
+ $('view').showModal();
+}
+
+async function shrink(file){
+ const img=await createImageBitmap(file).catch(()=>null);if(!img)return file;
+ const k=Math.min(1,1400/Math.max(img.width,img.height));const cv=document.createElement('canvas');
+ cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+ return await new Promise(r=>cv.toBlob(b=>r(b||file),'image/jpeg',.85));
+}
+
+async function save(e){
+ e.preventDefault();
+ const name=$('fName').value.trim();
+ if(!name){$('fErr').textContent='Впишите название';$('fName').focus();return}
+ if(!db){$('fErr').textContent='База недоступна — войдите в Claude и откройте страницу снова.';return}
+ $('fSave').disabled=true;$('fErr').textContent='Сохраняю…';
+ try{
+  let ph=cur?.photo||'',perr='';
+  if(photoBlob){
+   const path=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.jpg';
+   const {error}=await sb.storage.from('photos').upload(path,photoBlob,{contentType:'image/jpeg'});
+   if(error)perr=error.message;else ph=path;
+  }
+  const author=$('fAuthor').value.trim();store.set('menu.author',author);
+  const data={name,cat:$('fCat').value,author,recipe:$('fRecipe').value.trim(),star:$('fStar').checked,photo:ph,updated:new Date().toISOString()};
+  let id=cur?.id;
+  if(id){const {error}=await sb.from('items').update(data).eq('id',id);if(error)throw error}
+  else{const {data:row,error}=await sb.from('items').insert(data).select().single();if(error)throw error;id=row.id;cur=row}
+  load();
+  if(perr){cur={...cur,...data,id};$('eTitle').textContent='Изменить';$('fDel').hidden=false;$('fSave').disabled=false;$('fErr').textContent='Блюдо сохранено, но фото не загрузилось: '+perr+'. Нажмите «Сохранить» ещё раз, чтобы повторить.';return}
+  photoBlob=null;$('edit').close();
+ }catch(err){
+  $('fSave').disabled=false;
+  $('fErr').textContent='Не сохранилось: '+(err?.message||'ошибка')+(canWrite?'':' — сначала введите код семьи.');
+ }
+}
+async function del(){
+ const b=$('fDel');
+ if(b.dataset.c!=='1'){b.dataset.c='1';b.lastChild.textContent='Точно удалить?';return}
+ try{const {error}=await sb.from('items').delete().eq('id',cur.id);if(error)throw error;if(cur.photo)sb.storage.from('photos').remove([cur.photo]);$('edit').close();load()}catch(err){$('fErr').textContent='Не удалилось: '+(err?.message||'ошибка')}
+}
+
+document.addEventListener('click',e=>{
+ const f=e.target.closest('[data-f]');if(f){filter=f.dataset.f;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b===f));render();return}
+ const c=e.target.closest('.card');if(c){const it=items.find(i=>i.id===c.dataset.id);if(it)openView(it);return}
+ if(e.target.closest('#addTile'))openEdit();
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;render()}});
+$('addBtn').onclick=()=>{if(!sb)return;if(!canWrite){openLogin();return}openEdit()};
+$('eClose').onclick=$('fCancel').onclick=()=>$('edit').close();
+$('form').addEventListener('submit',save);
+$('fDel').onclick=del;
+$('fPhoto').onchange=async()=>{const f=$('fPhoto').files[0];if(!f)return;photoBlob=await shrink(f);const p=$('fPrev');p.src=URL.createObjectURL(photoBlob);p.hidden=false};
+$('vClose').onclick=()=>$('view').close();
+$('vEdit').onclick=()=>{const it=cur;$('view').close();openEdit(it)};
+$('toGuest').onclick=()=>{document.body.classList.add('g');scrollTo(0,0)};
+$('gPrint').onclick=()=>print();
+$('back').onclick=()=>document.body.classList.remove('g');
+$('gAll').onclick=()=>{gAll=!gAll;$('gAll').setAttribute('aria-pressed',gAll);$('gAll').textContent=gAll?'Только отмеченные':'Показать всё';renderGuest()};
+for(const k of['gTitle','gSub']){const v=store.get('menu.'+k);if(v)$(k).value=v;$(k).addEventListener('change',()=>store.set('menu.'+k,$(k).value))}
+
+function openLogin(){$('lCode').value='';$('lErr').textContent='';$('login').showModal();$('lCode').focus()}
+function setAuth(ok){canWrite=ok;const b=$('loginBtn');b.querySelector('span').textContent=ok?'Выйти':'Код семьи';b.querySelector('i').className='ti '+(ok?'ti-logout':'ti-lock');render()}
+$('loginBtn').onclick=async()=>{if(!sb)return;if(canWrite){await sb.auth.signOut();setAuth(false)}else openLogin()};
+$('lClose').onclick=$('lCancel').onclick=()=>$('login').close();
+$('lForm').addEventListener('submit',async e=>{e.preventDefault();const code=$('lCode').value;if(!code){$('lErr').textContent='Введите код';return}
+ $('lGo').disabled=true;$('lErr').textContent='Проверяю…';
+ const {error}=await sb.auth.signInWithPassword({email:FAMILY_EMAIL,password:code});$('lGo').disabled=false;$('lCode').value='';
+ if(error){$('lErr').textContent='Код не подошёл';return}
+ $('login').close();setAuth(true)});
+let loading=false;
+async function load(){
+ if(!sb||loading)return;loading=true;
+ const {data,error}=await sb.from('items').select('*').order('created',{ascending:false});loading=false;
+ if(error){$('status').textContent='Не удалось загрузить меню: '+error.message;return}
+ items=data||[];
+ $('status').textContent=items.length?`${items.length} в меню`:'Меню пока пустое — введите код семьи и добавьте первое блюдо.';
+ render();
+}
+render();
+if(SUPA_URL.startsWith('__')||!window.supabase){$('status').textContent='Сайт ещё не подключён к базе.'}
+else{
+ sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);db=sb;
+ sb.auth.getSession().then(({data})=>setAuth(!!data.session));
+ load();
+ addEventListener('focus',load);setInterval(()=>{if(!document.hidden)load()},60000);
+}
+}
+</script>
+</body>
+</html>
