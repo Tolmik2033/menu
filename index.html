@@ -85,6 +85,7 @@ textarea{min-height:90px;resize:vertical}
 .vcat{position:absolute;left:16px;bottom:-18px;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px;box-shadow:0 0 0 4px var(--card)}
 .vcat i{font-size:18px}
 .vb{padding:34px 22px 8px;display:grid;gap:16px}
+.vd{margin:-8px 0 0;font:italic 500 19px/1.4 'Cormorant Garamond',Georgia,serif;color:var(--mut)}
 .vt{font:700 clamp(28px,5vw,38px)/1.05 Fraunces,serif;margin:0}
 .vmeta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
 .vmeta .rt{margin:0}
@@ -146,7 +147,7 @@ body.g header,body.g main{display:none}body.g #guest{display:block}
   <p class="note" id="status">Загружаю меню…</p>
   <div class="grid" id="grid"></div>
  </div>
- <p class="ver">версия 15 · обычный сайт</p>
+ <p class="ver">версия 16</p>
 </main>
 
 <section id="guest">
@@ -173,6 +174,7 @@ body.g header,body.g main{display:none}body.g #guest{display:block}
     <label for="fAuthor">Кто добавил<select id="fAuthor"></select></label>
    </div>
    <datalist id="people"></datalist>
+   <label for="fDescr">Кратко для гостей (одна строка под названием в меню)<input type="text" id="fDescr" maxlength="160" placeholder="напр.: вяленая говядина в пряной корочке из чамана"></label>
    <label for="fRecipe">Рецепт<textarea id="fRecipe" maxlength="4000" placeholder="Ингредиенты:&#10;- вино 1 л&#10;- апельсин 1 шт&#10;&#10;Приготовление:&#10;1. Нагреть вино&#10;2. Добавить специи"></textarea></label>
    <label for="fPhoto">Фото<input type="file" id="fPhoto" accept="image/*"></label>
    <img class="prev" id="fPrev" alt="" hidden>
@@ -229,7 +231,7 @@ const starRow=a=>[1,2,3,4,5].map(i=>`<i class="ti ti-star${a>=i-.25?' on':''}" a
 const starsHtml=it=>{const r=avg(it);return `<div class="rt">${starRow(r?r.a:0)}<span>${r?r.a.toFixed(1).replace('.',',')+' · '+r.n:'нет оценок'}</span></div>`};
 function render(){
  const s=q.toLowerCase();
- const list=items.filter(it=>(filter==='all'||it.cat===filter)&&(!s||[it.name,it.desc,it.author,it.recipe].join(' ').toLowerCase().includes(s)));
+ const list=items.filter(it=>(filter==='all'||it.cat===filter)&&(!s||[it.name,it.descr,it.author,it.recipe].join(' ').toLowerCase().includes(s)));
  const cards=list.map(it=>`<button class="card" data-id="${esc(it.id)}">${photo(it)}<div class="cb"><h3>${esc(it.name)}</h3>${starsHtml(it)}</div></button>`).join('');
  $('grid').innerHTML=(canWrite&&sb?`<button class="add" id="addTile"><span><i class="ti ti-plus" aria-hidden="true"></i>Добавить блюдо</span></button>`:'')+cards;
  if(!list.length&&items.length)$('grid').insertAdjacentHTML('beforeend','<div class="empty">Ничего не нашлось.</div>');
@@ -238,7 +240,7 @@ function render(){
 }
 function renderGuest(){
  const sel=items.filter(i=>gAll||i.star);
- const html=CATS.map(c=>{const l=sel.filter(i=>i.cat===c.id);if(!l.length)return'';return `<div class="orn">❦</div><h3>${c.t}</h3>`+l.map(i=>`<div class="mi"><b>${esc(i.name)}</b><span class="dots"></span><span class="by">${esc(i.author||'')}</span></div>`).join('')}).join('');
+ const html=CATS.map(c=>{const l=sel.filter(i=>i.cat===c.id);if(!l.length)return'';return `<div class="orn">❦</div><h3>${c.t}</h3>`+l.map(i=>`<div class="mi"><b>${esc(i.name)}</b><span class="dots"></span><span class="by">${esc(i.author||'')}</span></div>${i.descr?`<p class="md">${esc(i.descr)}</p>`:''}`).join('')}).join('');
  $('gBody').innerHTML=html||'<p class="sub">Пока ничего не отмечено. Поставьте звезду «В меню для гостей» у нужных блюд или нажмите «Показать всё».</p>';
 }
 
@@ -247,7 +249,7 @@ function openEdit(it){
  $('eTitle').textContent=it?'Изменить':'Новое блюдо';
  $('fName').value=it?.name||'';$('fCat').value=it?.cat||(filter!=='all'?filter:'drinks');
  $('fAuthor').innerHTML=famOpts(it?.author||store.get('menu.author')||'');
- $('fRecipe').value=it?.recipe||'';$('fStar').checked=!!it?.star;
+ $('fDescr').value=it?.descr||'';$('fRecipe').value=it?.recipe||'';$('fStar').checked=!!it?.star;
  $('fPhoto').value='';$('fErr').textContent='';$('fDel').hidden=!it;$('fDel').dataset.c='';$('fDel').lastChild.textContent='Удалить';
  const p=$('fPrev');if(it?.photo){p.src=photoUrl(it.photo);p.hidden=false}else p.hidden=true;
  $('fSave').disabled=false;$('edit').showModal();$('fName').focus();
@@ -271,7 +273,7 @@ function openView(it){
  const rs=Object.entries(it.ratings||{});
  $('vBody').innerHTML=`<div class="vh">${photo(it,1)}<button type="button" class="vx" id="vX" aria-label="Закрыть"><i class="ti ti-x" aria-hidden="true"></i></button><span class="vcat c-${c.id}"><i class="ti ${c.ic}" aria-hidden="true"></i>${c.t}</span></div>
  <div class="vb">
-  <h2 class="vt">${esc(it.name)}</h2>
+  <h2 class="vt">${esc(it.name)}</h2>${it.descr?`<p class="vd">${esc(it.descr)}</p>`:''}
   <div class="vmeta"><span class="who" style="margin:0"><span class="av">${esc((it.author||'?').charAt(0).toUpperCase())}</span>${esc(it.author||'—')}</span>${starsHtml(it)}${it.star?'<span class="vg"><i class="ti ti-star" aria-hidden="true"></i>в меню для гостей</span>':''}</div>
   ${it.recipe?`<section class="rec"><div class="rech"><h3>Рецепт</h3><button type="button" class="btn b-line" id="vCopy"><i class="ti ti-copy" aria-hidden="true"></i>Копировать</button></div><div id="vRec">${fmtRecipe(it.recipe)}</div><p class="err" id="cMsg" aria-live="polite" style="color:var(--mut)"></p></section>`:'<p class="rlist">Рецепт пока не добавлен.</p>'}
   ${canWrite&&sb||rs.length?`<section class="rec rrate"><h3>Оценки семьи</h3>${rs.length?`<div class="rchips">${rs.map(([k,v])=>`<span>${esc(k)} <b>${esc(v)}</b><i class="ti ti-star" aria-hidden="true"></i></span>`).join('')}</div>`:''}${canWrite&&sb?`<div class="rate"><label for="rName" style="flex:1 1 160px">Кто оценивает<select id="rName"></select></label><div class="rate" id="rStars">${[1,2,3,4,5].map(i=>`<button type="button" data-r="${i}" aria-label="${i} из 5"><i class="ti ti-star" aria-hidden="true"></i></button>`).join('')}</div></div><p class="err" id="rErr" aria-live="polite"></p>`:''}</section>`:''}
@@ -308,7 +310,7 @@ async function save(e){
    if(error)perr=error.message;else ph=path;
   }
   const author=$('fAuthor').value.trim();store.set('menu.author',author);
-  const data={name,cat:$('fCat').value,author,recipe:$('fRecipe').value.trim(),star:$('fStar').checked,photo:ph,updated:new Date().toISOString()};
+  const data={name,cat:$('fCat').value,author,descr:$('fDescr').value.trim(),recipe:$('fRecipe').value.trim(),star:$('fStar').checked,photo:ph,updated:new Date().toISOString()};
   let id=cur?.id;
   if(id){const {error}=await sb.from('items').update(data).eq('id',id);if(error)throw error}
   else{const {data:row,error}=await sb.from('items').insert(data).select().single();if(error)throw error;id=row.id;cur=row}
@@ -360,7 +362,7 @@ async function load(){
  const {data,error}=await sb.from('items').select('*').order('created',{ascending:false});loading=false;
  if(error){$('status').textContent='Не удалось загрузить меню: '+error.message;return}
  items=data||[];
- $('status').textContent=items.length?`${items.length} в меню`:'Меню пока пустое — введите код семьи и добавьте первое блюдо.';
+ $('status').textContent=items.length?`${items.length} в меню`:(canWrite?'Меню пока пустое — добавьте первое блюдо.':'Меню пока пустое — введите код семьи и добавьте первое блюдо.');
  render();
 }
 render();
