@@ -42,6 +42,15 @@ main{padding:24px 0 48px}
 .ph{aspect-ratio:4/3;display:grid;place-items:center;font-size:56px;position:relative}
 .ph img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
 .c-drinks{background:#ffe9b3;color:#8a5a00}.c-food{background:#ffd7cc;color:#9c2c18}.c-meat{background:#f3cfc4;color:#7a2416}.c-fish{background:#cfe6f5;color:#14507a}.c-salads{background:#e3f1c4;color:#3f5f0f}.c-mushrooms{background:#e8dccb;color:#5c4126}.c-sauces{background:#fbe0bf;color:#8a3d00}.c-snacks{background:#d9efd2;color:#2f6a1f}.c-dessert{background:#f7d8ea;color:#8c2a5f}
+.dbadge{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:4px;background:#1d1a17;color:#fff;font-weight:700;font-size:13px;padding:5px 10px;border-radius:999px}
+.dbadge i{font-size:16px}
+.timer .big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 2px}
+.timer .big b{font:700 52px/1 Fraunces,serif;color:var(--red2)}
+.timer .big span{font-size:20px;font-weight:700}
+.timer .since{color:var(--mut);margin:0 0 10px}
+.trow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.trow label{flex:1 1 170px}
+.trow input[type=date]{width:100%;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--card);min-height:44px}
 .star{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:var(--sun);color:#3a2a00;display:grid;place-items:center;font-size:20px}
 .cb{padding:12px 14px 14px}
 .cb h3{font:600 19px/1.2 Fraunces,serif;margin:0 0 4px}
@@ -161,7 +170,7 @@ body.g header,body.g main{display:none}body.g #guest{display:block}
   <p class="note" id="status">Загружаю меню…</p>
   <div class="grid" id="grid"></div>
  </div>
- <p class="ver">версия 17</p>
+ <p class="ver">версия 19</p>
 </main>
 
 <section id="guest">
@@ -238,7 +247,11 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 $('bar').innerHTML=[{id:'all',t:'Все'},...CATS].map(c=>`<button class="chip" data-f="${c.id}" aria-pressed="${c.id==='all'}">${c.t}</button>`).join('')+`<div class="search"><i class="ti ti-search" aria-hidden="true"></i><input type="text" id="q" placeholder="Поиск" aria-label="Поиск по меню"></div>`;
 $('fCat').innerHTML=CATS.map(c=>`<option value="${c.id}">${c.t}</option>`).join('');
 
-const photo=(it,big)=>{const c=cat(it.cat);return `<div class="ph c-${c.id}"><i class="ti ${c.ic}" aria-hidden="true"></i>${it.photo?`<img src="${esc(photoUrl(it.photo))}" alt="${esc(it.name)}" loading="lazy">`:''}${it.star&&!big?'<span class="star" title="В меню для гостей"><i class="ti ti-star" aria-hidden="true"></i></span>':''}</div>`};
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const daysSince=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);const a=new Date(y,m-1,d),n=new Date();const b=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((b-a)/864e5)};
+const dWord=n=>{n=Math.abs(n);return n%10===1&&n%100!==11?'день':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'дня':'дней'};
+const fmtDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})};
+const photo=(it,big)=>{const c=cat(it.cat);return `<div class="ph c-${c.id}"><i class="ti ${c.ic}" aria-hidden="true"></i>${it.photo?`<img src="${esc(photoUrl(it.photo))}" alt="${esc(it.name)}" loading="lazy">`:''}${it.started&&!big&&daysSince(it.started)>=0?`<span class="dbadge"><i class="ti ti-hourglass" aria-hidden="true"></i>${daysSince(it.started)} ${dWord(daysSince(it.started))}</span>`:''}${it.star&&!big?'<span class="star" title="В меню для гостей"><i class="ti ti-star" aria-hidden="true"></i></span>':''}</div>`};
 
 const avg=it=>{const v=Object.values(it.ratings||{}).filter(n=>n>=1&&n<=5);return v.length?{a:v.reduce((s,n)=>s+n,0)/v.length,n:v.length}:null};
 const starRow=a=>[1,2,3,4,5].map(i=>`<i class="ti ti-star${a>=i-.25?' on':''}" aria-hidden="true"></i>`).join('');
@@ -269,15 +282,15 @@ function openEdit(it){
  $('fSave').disabled=false;$('edit').showModal();$('fName').focus();
 }
 function fmtRecipe(t,id){
- const lines=String(t).split(/\r?\n/).map(x=>x.replace(/[\t •]+$/,'').trim().replace(/^([-•*–—·])[\t ]+/,'• ').replace(/^(\d{1,2}[.)])[\t ]+/,'$1 '));
+ const lines=String(t).split(/\r?\n/).map(x=>x.replace(/[\t •]+$/,'').trim().replace(/^([-•–—·])[\t ]+/,'• ').replace(/^(\d{1,2}[.)])[\t ]+/,'$1 '));
  const SKIP=/^(рецепт|копировать|скопировано)$/i, BUL=/^[-•*–—·]\s*/, NUM=/^\d{1,2}\s*[.)]\s*/;
- const ING=/ингредиент|состав|продукты|понадобится/i, STP=/приготовлен|способ|процесс|пошагово|как готовить/i, TIP=/совет|правило|важно|подача|хранени|примечани/i;
+ const ING=/ингр[еаи]д[иеа]ент|состав|продукты|понадобится|маринад[аы]?\s*:?$/i, STP=/приготовлен|способ|процесс|пошагово|как готовить/i, TIP=/совет|правило|важно|подача|хранени|примечани/i;
  const TIPLINE=/^(готов|подавать|подаём|хранить|храните|совет|важно|приятного)/i;
  const isUpper=l=>/[А-ЯЁA-Z]/.test(l)&&l===l.toUpperCase()&&l.length<70;
  const isHead=l=>{const b=l.replace(NUM,'');return isUpper(b)||(/[:：]$/.test(l)&&l.length<60)||((ING.test(l)||STP.test(l))&&l.length<60&&!/\t/.test(l))};
  const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
- const qty=l=>{const m=l.match(/^(.+?)\s+((?:[\d½¼¾][\d.,½–\-\/ ]*\s*(?:кг|гр?\b|г\.|мл|л\b|л\.|шт|ст\.?|ч\.|столов|чайн|зубч|пуч|стак|щеп|кус|лист|веточ|долек|дол|пачк|банк|бут|см|%?\s*$)|по вкусу|щепот|немного|пучок|горст).*)$/i);return m?[cap(m[1].replace(/[\s—–:-]+$/,'')),m[2]]:[cap(l),'']};
- let out='',mode='intro',rows=null,tbl=null,tip=[],n=0;
+ const qty=l=>{const d=l.match(/^(.+?)(?:\s+[—–-]|:)\s+(.+)$/);if(d)return[cap(d[1]),d[2]];const m=l.match(/^(.+?)\s+((?:[\d½¼¾][\d.,½–\-\/ ]*\s*(?:кг|гр?\b|г\.|мл|л\b|л\.|шт|ст\.?|ч\.|столов|чайн|зубч|пуч|стак|щеп|кус|лист|веточ|долек|дол|пачк|банк|бут|см|%?\s*$)|по вкусу|щепот|немного|пучок|горст).*)$/i);return m?[cap(m[1].replace(/[\s—–:-]+$/,'')),m[2]]:[cap(l),'']};
+ let numd=false,out='',mode='intro',rows=null,tbl=null,tip=[],n=0;
  const flushT=()=>{if(rows){out+=`<table class="itb q"><thead><tr><th>Продукт</th><th>Количество</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>`;rows=null}
   if(tbl){const hd=tbl[0]&&!tbl[0].some(c=>/\d/.test(c))?tbl.shift():null;const q=(hd||tbl[0]||[]).length===2;out+=`<table class="itb${q?' q':''}">${hd?`<thead><tr>${hd.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead>`:''}<tbody>${tbl.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;tbl=null}};
  const flushTip=()=>{if(tip.length){out+=`<div class="tip"><i class="ti ti-bulb" aria-hidden="true"></i><div>${tip.map(x=>`<p>${esc(x)}</p>`).join('')}</div></div>`;tip=[]}};
@@ -286,7 +299,7 @@ function fmtRecipe(t,id){
  const step=x=>{flushT();flushTip();if(!inSt){out+='<div class="stl">';inSt=true}n++;out+=`<button type="button" class="st" data-n="${n}" aria-pressed="false"><span class="bx"><i class="ti ti-check" aria-hidden="true"></i></span><span class="tx"><b>Шаг ${n}.</b> ${esc(x)}</span></button>`};
  for(const l of lines){
   if(!l||SKIP.test(l))continue;
-  if(isHead(l)){flushAll();const b=l.replace(NUM,'').replace(/[:：]$/,'');mode=ING.test(b)?'ing':STP.test(b)?'stp':TIP.test(b)?'tip':'sec';
+  if(isHead(l)){flushAll();const b=l.replace(NUM,'').replace(/[:：]$/,'');numd=false;mode=STP.test(b)?'stp':ING.test(b)?'ing':TIP.test(b)?'tip':'sec';
    const ti=mode==='ing'?'ti-list':mode==='stp'?'ti-chef-hat':'';
    out+=`<h4>${ti?`<i class="ti ${ti}" aria-hidden="true"></i> `:''}${esc(b)}</h4>`;continue}
   if(mode==='tip'){tip.push(l.replace(BUL,''));continue}
@@ -294,7 +307,7 @@ function fmtRecipe(t,id){
    if(mode==='ing'&&c.length===2){if(/кол-?во|количеств/i.test(c[1]))continue;(rows=rows||[]).push(c);continue}
    if(inSt){out+='</div>';inSt=false}flushTip();(tbl=tbl||[]).push(c);continue}
   if(mode==='ing'){if(tbl)flushT();(rows=rows||[]).push(qty(l.replace(BUL,'')));continue}
-  if(mode==='stp'){if(TIPLINE.test(l)){if(inSt){out+='</div>';inSt=false}tip.push(l);continue}step(l.replace(BUL,'').replace(NUM,''));continue}
+  if(mode==='stp'){if(NUM.test(l))numd=true;if(TIPLINE.test(l)||(numd&&!NUM.test(l)&&(!BUL.test(l)||/^\*/.test(l)))){if(inSt){out+='</div>';inSt=false}tip.push(l.replace(/^\*\s*/,''));continue}step(l.replace(BUL,'').replace(NUM,''));continue}
   if(BUL.test(l)||NUM.test(l)){step(l.replace(BUL,'').replace(NUM,''));continue}
   if(TIPLINE.test(l)){if(inSt){out+='</div>';inSt=false}flushT();tip.push(l);continue}
   flushAll();out+=`<p>${esc(l)}</p>`;
@@ -309,6 +322,7 @@ function openView(it){
   <h2 class="vt">${esc(it.name)}</h2>${it.descr?`<p class="vd">${esc(it.descr)}</p>`:''}
   <div class="vmeta"><span class="who" style="margin:0"><span class="av">${esc((it.author||'?').charAt(0).toUpperCase())}</span>${esc(it.author||'—')}</span>${starsHtml(it)}${it.star?'<span class="vg"><i class="ti ti-star" aria-hidden="true"></i>в меню для гостей</span>':''}</div>
   ${it.recipe?`<section class="rec"><div class="rech"><h3>Рецепт</h3>${rec.steps?`<span class="scnt" id="sCnt" aria-live="polite"></span>`:''}<button type="button" class="btn b-line" id="vCopy"><i class="ti ti-copy" aria-hidden="true"></i>Копировать</button></div><div id="vRec">${rec.html}</div><p class="err" id="cMsg" aria-live="polite" style="color:var(--mut)"></p></section>`:'<p class="rlist">Рецепт пока не добавлен.</p>'}
+  ${canWrite&&sb||it.started?`<section class="rec timer" id="tSec"></section>`:''}
   ${canWrite&&sb||rs.length?`<section class="rec rrate"><h3>Оценки семьи</h3>${rs.length?`<div class="rchips">${rs.map(([k,v])=>`<span>${esc(k)} <b>${esc(v)}</b><i class="ti ti-star" aria-hidden="true"></i></span>`).join('')}</div>`:''}${canWrite&&sb?`<div class="rate"><label for="rName" style="flex:1 1 160px">Кто оценивает<select id="rName"></select></label><div class="rate" id="rStars">${[1,2,3,4,5].map(i=>`<button type="button" data-r="${i}" aria-label="${i} из 5"><i class="ti ti-star" aria-hidden="true"></i></button>`).join('')}</div></div><p class="err" id="rErr" aria-live="polite"></p>`:''}</section>`:''}
  </div>`;
  $('vEdit').hidden=!(canWrite&&sb);$('vX').onclick=()=>$('view').close();
@@ -318,6 +332,11 @@ function openView(it){
  const cb=$('vCopy');if(cb)cb.onclick=async()=>{const txt=it.name+'\n\n'+it.recipe;
   try{await navigator.clipboard.writeText(txt);$('cMsg').textContent='Скопировано'}
   catch(e){const r=document.createRange();r.selectNodeContents($('vRec'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('cMsg').textContent='Текст выделен — нажмите Ctrl+C (на телефоне «Копировать»)'}};
+ {const sec=$('tSec');if(sec){const draw=()=>{const s=it.started,n=daysSince(s);
+   sec.innerHTML=`<h3><i class="ti ti-hourglass" aria-hidden="true"></i> Отсчёт дней</h3>`+(s?(n>=0?`<div class="big"><b>${n}</b><span>${n===0?'начали сегодня':dWord(n)+' прошло'}</span></div><p class="since">с ${esc(fmtDate(s))}</p>`:`<p class="since">Начало ${esc(fmtDate(s))} — ещё не наступило</p>`):'<p class="since">Запишите дату, когда начали — например, повесили мясо вялиться, — и сайт будет считать дни.</p>')+
+   (canWrite&&sb?`<div class="trow"><label for="tDate">Дата начала<input type="date" id="tDate" value="${esc(s||'')}" max="${todayISO()}"></label><button type="button" class="btn b-line" id="tToday">Сегодня</button>${s?'<button type="button" class="btn b-line" id="tClear">Сбросить</button>':''}</div><p class="err" id="tErr" aria-live="polite"></p>`:'');
+   const put=async v=>{$('tErr').textContent='Сохраняю…';const {error}=await sb.from('items').update({started:v||null}).eq('id',it.id);if(error){$('tErr').textContent='Не сохранилось: '+error.message;return}it.started=v||null;draw();load()};
+   const d=$('tDate');if(d){d.onchange=()=>put(d.value);$('tToday').onclick=()=>put(todayISO());const c=$('tClear');if(c)c.onclick=()=>put(null)}};draw()}}
  const rn=$('rName');if(rn){rn.innerHTML=famOpts(store.get('menu.author')||'');const paint=()=>{const m=(it.ratings||{})[rn.value.trim()]||0;document.querySelectorAll('#rStars button').forEach(b=>b.classList.toggle('on',+b.dataset.r<=m))};paint();rn.addEventListener('input',paint);
   $('rStars').onclick=async e=>{const b=e.target.closest('[data-r]');if(!b)return;const who=rn.value.trim();if(!who){$('rErr').textContent='Выберите имя';rn.focus();return}
    store.set('menu.author',who);$('rErr').textContent='Сохраняю…';
